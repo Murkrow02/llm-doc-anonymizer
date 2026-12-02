@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.DS_Store
+
+# never commit documents or run outputs
+*_anon/
+*_anon_review/
+samples/

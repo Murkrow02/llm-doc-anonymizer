@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-doc-anonymizer"
+version = "0.1.0"
+description = "Anonymize PDF, Office, e-mail and text documents with rules, NER and a local LLM, keeping the original format."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["anonymization", "redaction", "gdpr", "pdf", "docx", "ollama", "llm", "privacy"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Text Processing",
+    "Topic :: Security",
+    "Natural Language :: Italian",
+]
+dependencies = [
+    # PyMuPDF 2.x shifts the text that follows a redaction (seen with 2.2).
+    "pymupdf>=1.26,<2",
+    "lxml>=5",
+]
+
+[project.optional-dependencies]
+ner = ["spacy>=3.7,<4"]
+dev = ["pytest>=8", "python-docx>=1.1", "openpyxl>=3.1"]
+
+[project.scripts]
+llm-doc-anonymizer = "llm_doc_anonymizer.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Murkrow02/llm-doc-anonymizer"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_doc_anonymizer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
