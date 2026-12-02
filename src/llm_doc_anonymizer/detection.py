@@ -72,6 +72,14 @@ MONEY = re.compile(
     r"[-+]?\s*(?:€|\$|eur\b|euro\b|usd\b)?\s*[-+]?\d[\d.,\s]*"
     r"(?:\s*(?:€|\$|eur|euro|usd))?(?:\s*x\s*\d+\s*(?:notti|nights?))?", re.I)
 
+# Chinese, Japanese and Korean names can be a single character ("瑶").
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]+")
+
+
+def _min_len_ok(text: str) -> bool:
+    return len(text) >= 2 or bool(CJK.fullmatch(text))
+
+
 # Words NER often mistakes for names.
 NER_NOISE = {"via", "viale", "corso", "piazza", "piazzale", "largo", "vicolo",
              "strada", "contrada", "località", "sig", "sig.ra", "dott", "dott.ssa",
@@ -161,7 +169,7 @@ class Registry:
         self.matcher = Matcher({})
 
     def _acceptable(self, text: str, label: str) -> bool:
-        if label in self.skip or len(text) < 2 or "[" in text or "]" in text:
+        if label in self.skip or not _min_len_ok(text) or "[" in text or "]" in text:
             return False
         if text.isdigit() and len(text) < 4:
             return False
@@ -186,7 +194,7 @@ class Registry:
             e["sources"].add(source)
             return not was_active and self._active(k)
         c = canon(text)
-        if len(c) < 2:
+        if not _min_len_ok(c):
             return False
         twin = self.canons.get(c)
         if twin and twin in self.ents:

@@ -91,3 +91,11 @@ def test_csv_columns_and_cells(tmp_path):
     TextFormat().write(src, dst, reg.matcher, {})
     lines = dst.read_text().splitlines()
     assert lines[1] == '"1","[PERSONA_1]","[LUOGO_1]"'
+
+
+def test_single_character_cjk_name():
+    reg = Registry()
+    assert reg.add("瑶", "PERSONA", "llm")
+    assert not reg.add("A", "PERSONA", "llm")
+    reg.finalize()
+    assert reg.matcher.sub("l'ospite, 瑶, ha cancellato") == "l'ospite, [PERSONA_1], ha cancellato"
